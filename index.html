@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Inicio</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b21;
+      --surface-hover: #1f242d;
+      --surface-soft: rgba(255, 255, 255, 0.03);
+      --border: #262b35;
+      --border-hover: #3a4354;
+      --text: #e6e9ef;
+      --text-muted: #8b94a5;
+      --accent: #5b8cff;
+      --accent-soft: rgba(91, 140, 255, 0.14);
+      --amber: #f5b942;
+      --amber-soft: rgba(245, 185, 66, 0.14);
+      --emerald: #4ade80;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --radius: 14px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .page {
+      min-height: 100vh;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Cabecera: Reloj y Clima */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .clock-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .clock-time {
+      font-size: clamp(2.25rem, 5vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-date {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .weather-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.7rem 1rem;
+      transition: opacity 0.25s ease;
+    }
+
+    .weather-card[hidden] {
+      display: none;
+    }
+
+    .weather-icon {
+      font-size: 1.75rem;
+      line-height: 1;
+    }
+
+    .weather-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .weather-main {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .weather-temp {
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-city {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .weather-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buscador Google */
+    .search-section {
+      width: 100%;
+      max-width: 640px;
+      margin: 0.25rem auto 0;
+    }
+
+    .search-form {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.45rem 0.35rem 1.15rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-form:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-right: 0.75rem;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      padding: 0.5rem 0;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-btn {
+      background-color: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.55rem 1.15rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .search-btn:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .search-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Pestañas principales */
+    .tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease,
+        transform 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .tab-btn.is-active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tab-kbd {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.05rem 0.35rem;
+      line-height: 1.3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .tab-btn.is-active .tab-kbd {
+      border-color: rgba(91, 140, 255, 0.45);
+      color: var(--accent);
+    }
+
+    /* Cuadrícula estándar de enlaces (Favoritos, Nubes, Finanzas) */
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .links-grid[hidden],
+    .ia-panel[hidden] {
+      display: none;
+    }
+
+    .link-card {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease,
+        box-shadow 0.18s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-2px);
+      background-color: var(--surface-hover);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow);
+    }
+
+    .link-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .link-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .link-icon.has-favicon,
+    .ia-card-monogram.has-favicon {
+      background-color: #e9edf5;
+      border-color: rgba(255, 255, 255, 0.14);
+      padding: 6px;
+    }
+
+    .link-icon img,
+    .ia-card-monogram img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 5px;
+    }
+
+    .link-icon svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .tab-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .link-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .link-name {
+      font-size: 0.95rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .link-domain {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =====================================================================
+       SECCIÓN INTEGRADA DE IA (Estilo unificado con la página principal)
+       ===================================================================== */
+    .ia-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .ia-toolbar {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .ia-toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .ia-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .ia-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .ia-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .ia-count-pill {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(91, 140, 255, 0.3);
+    }
+
+    .ia-subtitle {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .ia-io-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .ia-btn-secondary {
+      background-color: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.42rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .ia-btn-secondary:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .ia-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .ia-search-wrap {
+      position: relative;
+      flex: 1 1 250px;
+      display: flex;
+      align-items: center;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 0.7rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .ia-search-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .ia-search-wrap svg {
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-right: 0.5rem;
+    }
+
+    .ia-search-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-family: inherit;
+      padding: 0.5rem 0;
+    }
+
+    .ia-search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .ia-clear-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+
+    .ia-clear-btn:hover {
+      color: var(--text);
+      background-color: var(--surface-hover);
+    }
+
+    .ia-clear-btn[hidden] {
+      display: none;
+    }
+
+    .ia-select-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .ia-select {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.48rem 0.7rem;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .ia-select:focus {
+      border-color: var(--accent);
+    }
+
+    .ia-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      padding: 0.35rem 0.25rem;
+    }
+
+    .ia-check-label input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .ia-subcats {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .ia-subcat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.34rem 0.72rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .ia-subcat-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .ia-subcat-btn.is-active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .ia-subcat-count {
+      font-size: 0.7rem;
+      padding: 0.04rem 0.38rem;
+      border-radius: 999px;
+      background-color: var(--surface);
+      color: var(--text-muted);
+    }
+
+    .ia-subcat-btn.is-active .ia-subcat-count {
+      background-color: rgba(91, 140, 255, 0.22);
+      color: var(--accent);
+    }
+
+    .ia-note {
+      margin: 0;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    .ia-warn {
+      color: var(--amber);
+    }
+
+    /* Secciones del directorio de IA */
+    .ia-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    .ia-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .ia-section[hidden] {
+      display: none;
+    }
+
+    .ia-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ia-section-head.is-favorites {
+      border-bottom-color: rgba(245, 185, 66, 0.28);
+    }
+
+    .ia-section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .ia-section-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .ia-section-icon.is-fav {
+      background-color: var(--amber-soft);
+      border-color: rgba(245, 185, 66, 0.35);
+      color: var(--amber);
+    }
+
+    .ia-section-icon svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .ia-section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .ia-section-sub {
+      margin: 0.1rem 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .ia-section-count {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 0.08rem 0.48rem;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .ia-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 0.9rem;
+    }
+
+    /* Tarjeta de herramienta IA (misma estética que .link-card) */
+    .ia-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease,
+        box-shadow 0.18s ease;
+    }
+
+    .ia-card:hover {
+      transform: translateY(-2px);
+      background-color: var(--surface-hover);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow);
+    }
+
+    .ia-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .ia-card-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .ia-card-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+
+    .ia-card-monogram {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(91, 140, 255, 0.25);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ia-card-title-wrap {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .ia-card-name {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ia-card-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 0.08rem 0.45rem;
+      border-radius: 6px;
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .ia-fav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.35rem;
+      color: var(--text-muted);
+      opacity: 0.55;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .ia-fav-btn:hover {
+      opacity: 1;
+      color: var(--amber);
+      background-color: var(--amber-soft);
+    }
+
+    .ia-fav-btn.is-fav {
+      opacity: 1;
+      color: var(--amber);
+      background-color: var(--amber-soft);
+      border-color: rgba(245, 185, 66, 0.3);
+    }
+
+    .ia-fav-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .ia-card-desc {
+      margin: 0;
+      font-size: 0.8rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+
+    .ia-card-foot {
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .ia-card-domain {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ia-tag-es {
+      font-size: 0.65rem;
+      padding: 0.02rem 0.3rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .ia-access-free {
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .ia-access-api {
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .ia-access-freemium {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .ia-card-open {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: none;
+      align-self: flex-end;
+    }
+
+    .ia-card-open:hover {
+      text-decoration: underline;
+    }
+
+    .ia-empty {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 1.25rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .ia-empty[hidden] {
+      display: none;
+    }
+
+    .ia-empty h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .ia-empty p {
+      margin: 0 0 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .ia-reset-btn {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.55rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .ia-reset-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    @media (max-width: 600px) {
+      .page {
+        padding: 1.5rem 1rem 2.5rem;
+        gap: 1.5rem;
+      }
+
+      .header {
+        align-items: flex-start;
+      }
+
+      .weather-card {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .tab-kbd {
+        display: none;
+      }
+
+      .links-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 0.75rem;
+      }
+
+      .ia-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <!-- Cabecera: Hora, fecha y clima -->
+    <header class="header">
+      <div class="clock-group">
+        <time id="clock-time" class="clock-time" datetime="">--:--</time>
+        <div id="clock-date" class="clock-date"></div>
+      </div>
+
+      <div id="weather-card" class="weather-card" aria-live="polite" hidden>
+        <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
+        <div class="weather-info">
+          <div class="weather-main">
+            <span id="weather-temp" class="weather-temp"></span>
+            <span class="weather-city">Valencia</span>
+          </div>
+          <div id="weather-meta" class="weather-meta"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra de búsqueda en Google -->
+    <section class="search-section" aria-label="Buscador">
+      <form id="search-form" class="search-form" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          placeholder="Buscar en Google..."
+          autocomplete="off"
+          aria-label="Buscar en Google"
+          autofocus
+        />
+        <button class="search-btn" type="submit">Buscar</button>
+      </form>
+    </section>
+
+    <!-- Navegación por categorías -->
+    <nav id="tabs" class="tabs" role="tablist" aria-label="Categorías de enlaces"></nav>
+
+    <!-- Cuadrícula de enlaces rápidos (Favoritos, Nubes, Finanzas) -->
+    <section id="links-grid" class="links-grid" role="tabpanel" aria-live="polite"></section>
+
+    <!-- Panel integrado del directorio de IA -->
+    <section id="ia-panel" class="ia-panel" role="tabpanel" aria-label="Directorio de IA Gratuitas" hidden>
+      <div class="ia-toolbar">
+        <div class="ia-toolbar-top">
+          <div class="ia-title-wrap">
+            <div class="ia-title-row">
+              <h2 class="ia-title">Directorio de IA Gratuitas</h2>
+              <span id="ia-total-badge" class="ia-count-pill"></span>
+            </div>
+            <p class="ia-subtitle">Planes gratuitos y opciones locales · revisado en <span id="ia-last-review"></span></p>
+          </div>
+          <div class="ia-io-actions">
+            <button id="ia-export-fav" type="button" class="ia-btn-secondary">Exportar favoritos</button>
+            <button id="ia-import-fav-btn" type="button" class="ia-btn-secondary">Importar</button>
+            <input id="ia-import-fav-file" type="file" accept="application/json,.json" hidden />
+          </div>
+        </div>
+
+        <div class="ia-controls">
+          <div class="ia-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="ia-search-input"
+              class="ia-search-input"
+              type="text"
+              placeholder="Filtrar IA o tarea (ej. PDF, música, código)…"
+              autocomplete="off"
+              aria-label="Filtrar herramientas de IA"
+            />
+            <button id="ia-clear-search" type="button" class="ia-clear-btn" title="Limpiar filtro" aria-label="Limpiar filtro" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="ia-select-group">
+            <select id="ia-access-filter" class="ia-select" aria-label="Filtrar por tipo de acceso">
+              <option value="all">Acceso: Todos</option>
+              <option value="free">Gratis (sin plan de pago)</option>
+              <option value="freemium">Freemium / límites</option>
+              <option value="open">Código abierto / gratuito</option>
+              <option value="api">Modelo/API puede costar</option>
+            </select>
+
+            <select id="ia-sort-select" class="ia-select" aria-label="Ordenar herramientas">
+              <option value="default">Orden: Por defecto</option>
+              <option value="az">Orden: A → Z</option>
+              <option value="fav">Orden: Favoritas primero</option>
+            </select>
+
+            <label class="ia-check-label">
+              <input id="ia-es-filter" type="checkbox" />
+              Buen soporte ES
+            </label>
+          </div>
+        </div>
+
+        <div id="ia-subcats" class="ia-subcats" aria-label="Subcategorías de IA"></div>
+
+        <p class="ia-note">
+          Pulsa ★ para fijar tus imprescindibles arriba. Las herramientas con <span class="ia-warn">⚠</span> cambian sus límites con frecuencia.
+        </p>
+      </div>
+
+      <section id="ia-favorites-section" class="ia-section" hidden>
+        <div class="ia-section-head is-favorites">
+          <div class="ia-section-title-wrap">
+            <div class="ia-section-icon is-fav" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="ia-section-title">
+                Mis imprescindibles
+                <span id="ia-favorites-count" class="ia-section-count">0</span>
+              </h3>
+              <p class="ia-section-sub">Guardadas localmente en este navegador</p>
+            </div>
+          </div>
+        </div>
+        <div id="ia-favorites-grid" class="ia-grid"></div>
+      </section>
+
+      <div id="ia-directory" class="ia-sections"></div>
+
+      <div id="ia-empty" class="ia-empty" hidden>
+        <h3>No se encontraron herramientas</h3>
+        <p>Ninguna herramienta coincide con tu filtro actual. Prueba con otro término o limpia los filtros.</p>
+        <button id="ia-reset-btn" type="button" class="ia-reset-btn">Mostrar todas</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN DE ENLACES Y PREFERENCIAS
+    // Edita este bloque para añadir, modificar o eliminar enlaces de Favoritos,
+    // Nubes y Finanzas. La pestaña "IA" abre el directorio integrado abajo.
+    // =========================================================================
+
+    const ABRIR_EN_NUEVA_PESTANA = false;
+
+    const CATEGORIAS = ["Favoritos", "IA", "Nubes", "Finanzas"];
+
+    const ENLACES = [
+      // --- Favoritos ---
+      { nombre: "GitHub", url: "https://github.com", categoria: "Favoritos", icono: "🐙" },
+      { nombre: "Gmail", url: "https://mail.google.com", categoria: "Favoritos", icono: "✉️" },
+      { nombre: "YouTube", url: "https://www.youtube.com", categoria: "Favoritos", icono: "▶️" },
+      { nombre: "Calendar", url: "https://calendar.google.com", categoria: "Favoritos", icono: "📅" },
+      { nombre: "Wikipedia", url: "https://es.wikipedia.org", categoria: "Favoritos", icono: "📚" },
+
+      // --- Nubes ---
+      { nombre: "Filen", url: "https://app.filen.io", dominioIcono: "filen.io", categoria: "Nubes", icono: "🔒" },
+      { nombre: "Digi Storage", url: "https://digistorage.es", categoria: "Nubes", icono: "💾" },
+      { nombre: "MEGA", url: "https://mega.nz", categoria: "Nubes", icono: "🟥" },
+      { nombre: "pCloud", url: "https://pcloud.com", categoria: "Nubes", icono: "🔵" },
+      { nombre: "Google Drive", url: "https://drive.google.com", categoria: "Nubes", icono: "📁" },
+      { nombre: "iCloud", url: "https://www.icloud.com", categoria: "Nubes", icono: "☁️" },
+      { nombre: "Proton Drive", url: "https://drive.proton.me", categoria: "Nubes", icono: "🛡️" },
+      { nombre: "Cloudflare", url: "https://dash.cloudflare.com", dominioIcono: "cloudflare.com", categoria: "Nubes", icono: "🟠" },
+      { nombre: "AWS Console", url: "https://console.aws.amazon.com", dominioIcono: "aws.amazon.com", categoria: "Nubes", icono: "🖥️" },
+
+      // --- Finanzas ---
+      { nombre: "Yahoo Finance", url: "https://finance.yahoo.com", categoria: "Finanzas", icono: "📈" },
+      { nombre: "TradingView", url: "https://www.tradingview.com", categoria: "Finanzas", icono: "📊" },
+      { nombre: "Investing.com", url: "https://es.investing.com", categoria: "Finanzas", icono: "💹" },
+      { nombre: "CoinGecko", url: "https://www.coingecko.com", categoria: "Finanzas", icono: "🪙" },
+      { nombre: "Morningstar", url: "https://www.morningstar.es", categoria: "Finanzas", icono: "💼" }
+    ];
+
+    // =========================================================================
+    // CONFIGURACIÓN DEL DIRECTORIO INTEGRADO DE IA
+    // =========================================================================
+
+    const IA_LAST_REVIEW = "noviembre de 2026";
+
+    const IA_CATEGORIES = [
+      {
+        id: "todoterreno",
+        title: "Asistentes todoterreno",
+        subtitle: "Texto, código, razonamiento y conversación diaria",
+        icon: `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>`,
+        tools: [
+          { id: "chatgpt", name: "ChatGPT", url: "https://chatgpt.com/", domain: "chatgpt.com", badge: "Generalista", es: true, desc: "Chat generalista con búsqueda web, análisis de archivos e imágenes. El plan gratuito tiene cupos de uso y de modelos.", keywords: "openai chat texto" },
+          { id: "gemini", name: "Google Gemini", url: "https://gemini.google.com/app", domain: "gemini.google.com", badge: "Ecosistema Google", es: true, desc: "Acceso a modelos Gemini, investigación y creación de contenido, integrado con servicios de Google. Cuotas y modelos según el plan gratuito vigente.", keywords: "google chat texto" },
+          { id: "claude", name: "Claude", url: "https://claude.ai/new", domain: "claude.ai", badge: "Redacción y código", es: true, desc: "Asistente de Anthropic, muy usado para escribir, analizar documentos y programar, con vista previa interactiva mediante artifacts. Plan gratuito con límites.", keywords: "anthropic chat texto artifacts" },
+          { id: "deepseek", name: "DeepSeek", url: "https://chat.deepseek.com/", domain: "chat.deepseek.com", badge: "Razonamiento y código", es: true, desc: "Asistente con modelos de razonamiento y programación. El acceso gratuito, los modelos disponibles y sus límites pueden cambiar.", keywords: "chat codigo razonamiento" },
+          { id: "copilot", name: "Microsoft Copilot", url: "https://copilot.microsoft.com/", domain: "copilot.microsoft.com", badge: "Ecosistema Microsoft", es: true, desc: "Asistente de Microsoft con chat, voz, resumen de páginas y generación de imágenes. Funciones y límites según cuenta y región.", keywords: "microsoft bing chat" },
+          { id: "grok", name: "Grok", url: "https://grok.com/", domain: "grok.com", badge: "Integrado con X", desc: "Asistente de xAI con acceso a información de X, útil para tendencias y noticias recientes. Límites gratuitos variables.", keywords: "xai twitter noticias" },
+          { id: "qwen", name: "Qwen Chat", url: "https://chat.qwen.ai/", domain: "chat.qwen.ai", badge: "Multimodal", es: true, desc: "Asistente de Alibaba con buena capacidad en código, matemáticas, visión y generación multimedia.", keywords: "alibaba chat vision" },
+          { id: "mistral", name: "Mistral Le Chat", url: "https://chat.mistral.ai/chat", domain: "chat.mistral.ai", badge: "IA europea", es: true, desc: "Asistente de la empresa europea Mistral con búsqueda web, lienzo de edición (Canvas) y generación de imágenes.", keywords: "europa francia chat" },
+          { id: "kimi", name: "Kimi (Moonshot AI)", url: "https://www.kimi.com/", domain: "kimi.com", badge: "Documentos largos", desc: "Pensado para trabajar con contextos largos y documentos. La capacidad y las cuotas gratuitas dependen del plan vigente.", keywords: "moonshot contexto largo pdf" },
+          { id: "zhipu", name: "Zhipu GLM", url: "https://chat.z.ai/", domain: "chat.z.ai", badge: "Análisis y código", desc: "Asistente de Z.ai (Zhipu) con capacidades de análisis, programación y resolución de problemas.", keywords: "glm z.ai chat" },
+          { id: "lmarena", name: "LMArena", url: "https://lmarena.ai/", domain: "lmarena.ai", badge: "Comparar modelos", access: "free", verify: true, desc: "Prueba y compara modelos de varias empresas con tus propios prompts y consulta rankings. La disponibilidad de modelos y el registro pueden variar.", keywords: "comparar benchmark ranking arena modelos" }
+        ]
+      },
+      {
+        id: "busqueda",
+        title: "Búsqueda, investigación y documentos",
+        subtitle: "Respuestas con fuentes y análisis de tus propios archivos",
+        icon: `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>`,
+        tools: [
+          { id: "perplexity", name: "Perplexity AI", url: "https://www.perplexity.ai/", domain: "perplexity.ai", badge: "Con fuentes citadas", es: true, desc: "Motor de respuestas que busca en internet y cita las fuentes con enlaces. Búsquedas avanzadas limitadas en el plan gratuito.", keywords: "buscador fuentes investigacion" },
+          { id: "notebooklm", name: "NotebookLM", url: "https://notebooklm.google.com/", domain: "notebooklm.google.com", badge: "Tus propios documentos", es: true, desc: "Sube apuntes, PDFs o vídeos de YouTube; responde basándose en tus fuentes y puede generar resúmenes en audio.", keywords: "pdf apuntes podcast estudio" },
+          { id: "chatpdf", name: "ChatPDF", url: "https://www.chatpdf.com/", domain: "chatpdf.com", badge: "Chatea con un PDF", es: true, desc: "Sube un PDF y hazle preguntas. El plan gratuito limita el número y el tamaño de documentos al día.", keywords: "pdf documento preguntas resumen" },
+          { id: "you", name: "You.com", url: "https://you.com/", domain: "you.com", badge: "Buscador conversacional", desc: "Buscador que combina resultados web con distintos modos de investigación y modelos.", keywords: "buscador" },
+          { id: "consensus", name: "Consensus", url: "https://consensus.app/", domain: "consensus.app", badge: "Papers científicos", desc: "Busca y sintetiza conclusiones basadas en artículos científicos. Algunas funciones avanzadas son de pago.", keywords: "ciencia articulos academico" },
+          { id: "scispace", name: "SciSpace", url: "https://typeset.io/", domain: "typeset.io", badge: "Lectura académica", desc: "Copiloto para entender PDFs científicos: explica fragmentos, fórmulas y extrae datos clave.", keywords: "ciencia papers pdf academico" }
+        ]
+      },
+      {
+        id: "imagen",
+        title: "Imágenes, diseño y presentaciones",
+        subtitle: "Generación y edición de imagen, diseño gráfico y diapositivas",
+        icon: `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
+        tools: [
+          { id: "imagefx", name: "ImageFX (Google)", url: "https://labs.google/fx/tools/image-fx", domain: "labs.google", badge: "Imagen de Google Labs", verify: true, desc: "Generador de imágenes de Google Labs. Disponibilidad y cupos gratuitos según región y fase del proyecto.", keywords: "generar imagen google imagen" },
+          { id: "dreamina", name: "Dreamina (CapCut)", url: "https://dreamina.capcut.com/", domain: "dreamina.capcut.com", badge: "Edición + inpainting", es: true, verify: true, desc: "Generación de imágenes con buena comprensión del español y herramientas para retocar zonas o ampliar resolución. Créditos gratuitos limitados.", keywords: "capcut generar imagen inpainting" },
+          { id: "gamma", name: "Gamma", url: "https://gamma.app/", domain: "gamma.app", badge: "Presentaciones con IA", es: true, desc: "Genera presentaciones y documentos a partir de un tema o de tus apuntes. El plan gratuito usa créditos limitados.", keywords: "presentaciones diapositivas slides powerpoint" },
+          { id: "ideogram", name: "Ideogram", url: "https://ideogram.ai/", domain: "ideogram.ai", badge: "Texto en imágenes", desc: "Generador de imágenes conocido por integrar texto legible: carteles, logotipos, camisetas. Cupo gratuito limitado.", keywords: "logotipo cartel tipografia" },
+          { id: "canva", name: "Canva", url: "https://www.canva.com/", domain: "canva.com", badge: "Diseño gráfico", es: true, desc: "Suite de diseño con plantillas y herramientas de IA. Parte de las funciones mágicas exige plan de pago o tiene usos limitados.", keywords: "diseno plantillas redes sociales" },
+          { id: "leonardo", name: "Leonardo.Ai", url: "https://app.leonardo.ai/", domain: "leonardo.ai", badge: "Ilustración y arte", verify: true, desc: "Plataforma de imagen con modelos para ilustración y arte conceptual. Los créditos gratuitos y condiciones han cambiado a menudo.", keywords: "arte concepto generar imagen" },
+          { id: "msdesigner", name: "Microsoft Designer", url: "https://designer.microsoft.com/", domain: "designer.microsoft.com", badge: "Con cuenta Microsoft", es: true, desc: "Crea imágenes, invitaciones y diseños para redes sociales. Uso gratuito con cuenta Microsoft y cupos.", keywords: "diseno microsoft redes" },
+          { id: "krea", name: "Krea", url: "https://www.krea.ai/", domain: "krea.ai", badge: "Generación en tiempo real", verify: true, desc: "Generación y mejora de imágenes en tiempo real. El acceso gratuito es limitado y ha variado.", keywords: "tiempo real upscale imagen" },
+          { id: "removebg", name: "remove.bg", url: "https://www.remove.bg/", domain: "remove.bg", badge: "Quitar fondos", es: true, desc: "Elimina el fondo de una foto en segundos. La descarga en máxima resolución suele requerir créditos.", keywords: "fondo recortar png transparente" },
+          { id: "photopea", name: "Photopea", url: "https://www.photopea.com/", domain: "photopea.com", badge: "Editor tipo Photoshop", es: true, desc: "Editor de imágenes en el navegador compatible con PSD y otros formatos. Gratis con publicidad.", keywords: "photoshop editor imagen psd" },
+          { id: "upscayl", name: "Upscayl", url: "https://upscayl.org/", domain: "upscayl.org", badge: "Escalado local de imágenes", access: "open", es: true, desc: "Aplicación de escritorio de código abierto para ampliar y mejorar imágenes con IA en tu propio equipo.", keywords: "ampliar resolucion mejorar local" }
+        ]
+      },
+      {
+        id: "multimedia",
+        title: "Audio, vídeo y traducción",
+        subtitle: "Música, voces, transcripción, edición y generación de vídeo, traducción",
+        icon: `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>`,
+        tools: [
+          { id: "deepl", name: "DeepL", url: "https://www.deepl.com/translator", domain: "deepl.com", badge: "Traducción natural", es: true, desc: "Traductor con IA muy valorado para español y textos técnicos. Límites de caracteres y de documentos en el plan gratuito.", keywords: "traducir traduccion idiomas" },
+          { id: "suno", name: "Suno", url: "https://suno.com/", domain: "suno.com", badge: "Canciones completas", es: true, verify: true, desc: "Genera canciones con voz, letra e instrumentos. Créditos diarios gratuitos, con restricciones de uso en el plan gratis.", keywords: "musica cancion generar" },
+          { id: "udio", name: "Udio", url: "https://www.udio.com/", domain: "udio.com", badge: "Producción musical", verify: true, desc: "Generador musical. Sus condiciones y funciones (incluidas las de descarga) han cambiado varias veces: revisa su estado actual.", keywords: "musica generar" },
+          { id: "stableaudio", name: "Stable Audio", url: "https://stableaudio.com/", domain: "stableaudio.com", badge: "Música y efectos", verify: true, desc: "Generador de música y efectos de sonido de Stability AI. Plan gratuito con generaciones mensuales limitadas.", keywords: "musica efectos sonido generar" },
+          { id: "elevenlabs", name: "ElevenLabs", url: "https://elevenlabs.io/", domain: "elevenlabs.io", badge: "Texto a voz", es: true, desc: "Convierte texto en voz con entonación natural en muchos idiomas. Cuota mensual gratuita limitada.", keywords: "voz tts narrador audio" },
+          { id: "turboscribe", name: "TurboScribe", url: "https://turboscribe.ai/", domain: "turboscribe.ai", badge: "Transcripción online", es: true, verify: true, desc: "Transcribe audio y vídeo sin instalar nada. El plan gratuito limita minutos y duración por archivo.", keywords: "transcribir audio video subtitulos" },
+          { id: "otter", name: "Otter", url: "https://otter.ai/", domain: "otter.ai", badge: "Reuniones y notas", verify: true, desc: "Transcribe y resume reuniones. Su soporte de español y los minutos gratuitos conviene comprobarlos.", keywords: "reuniones transcripcion notas" },
+          { id: "descript", name: "Descript", url: "https://www.descript.com/", domain: "descript.com", badge: "Editar audio como texto", desc: "Edita audio y vídeo manipulando la transcripción. El plan gratuito tiene límites de transcripción y exportación.", keywords: "podcast video audio editar" },
+          { id: "capcut", name: "CapCut Web", url: "https://www.capcut.com/", domain: "capcut.com", badge: "Subtítulos y edición", es: true, desc: "Editor de vídeo online con subtítulos automáticos, recortes y eliminación de fondo. Algunas funciones de IA son de pago.", keywords: "video editor subtitulos" },
+          { id: "clipchamp", name: "Clipchamp", url: "https://clipchamp.com/", domain: "clipchamp.com", badge: "Editor de Microsoft", es: true, desc: "Editor de vídeo en el navegador con voz en off generada por IA. Funciones y calidad de exportación según plan.", keywords: "video editor microsoft voz en off" },
+          { id: "googleflow", name: "Google Flow", url: "https://labs.google/fx/tools/flow", domain: "labs.google", badge: "Vídeo generativo", verify: true, desc: "Herramienta de Google para crear escenas y vídeos con modelos generativos. Acceso y créditos según región y plan.", keywords: "video generar veo escenas" }
+        ]
+      },
+      {
+        id: "codigo",
+        title: "Código y desarrollo",
+        subtitle: "Entornos para programar, crear apps web y probar modelos por API",
+        icon: `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>`,
+        tools: [
+          { id: "aistudio", name: "Google AI Studio", url: "https://aistudio.google.com/", domain: "aistudio.google.com", badge: "Modelos Gemini", desc: "Acceso directo a modelos Gemini con contexto amplio, útil para analizar proyectos grandes y probar la API. Cuotas gratuitas según modelo.", keywords: "api gemini prompts" },
+          { id: "githubcopilot", name: "GitHub Copilot Free", url: "https://github.com/copilot", domain: "github.com", badge: "Plan gratuito oficial", desc: "Autocompletado y chat en VS Code y GitHub con límites mensuales en el plan gratuito.", keywords: "vscode autocompletado" },
+          { id: "bolt", name: "Bolt.new", url: "https://bolt.new/", domain: "bolt.new", badge: "Apps web desde un prompt", verify: true, desc: "Crea y despliega aplicaciones web desde el navegador. El plan gratuito ha ido cambiando sus límites.", keywords: "apps web fullstack" },
+          { id: "v0", name: "v0 by Vercel", url: "https://v0.dev/", domain: "v0.dev", badge: "Interfaces React/Tailwind", verify: true, desc: "Genera componentes de interfaz en React y Tailwind. Créditos gratuitos limitados que han cambiado con el tiempo.", keywords: "ui react tailwind componentes" },
+          { id: "lovable", name: "Lovable", url: "https://lovable.dev/", domain: "lovable.dev", badge: "Apps web con IA", verify: true, desc: "Plataforma para generar aplicaciones web conversando. El plan gratuito tiene créditos diarios o mensuales limitados.", keywords: "apps web no code" },
+          { id: "replit", name: "Replit", url: "https://replit.com/", domain: "replit.com", badge: "IDE en la nube", verify: true, desc: "Entorno de programación en el navegador con asistente de IA. Las funciones de agente y los límites del plan gratuito varían.", keywords: "ide nube programar agente" },
+          { id: "hfchat", name: "Hugging Face Chat", url: "https://huggingface.co/chat/", domain: "huggingface.co", badge: "Modelos abiertos", verify: true, desc: "Prueba modelos abiertos alojados por Hugging Face. La URL, los modelos y las cuotas han cambiado en el pasado.", keywords: "llama qwen mistral open source" },
+          { id: "openrouter", name: "OpenRouter Chat", url: "https://openrouter.ai/chat", domain: "openrouter.ai", badge: "Modelos :free", desc: "Interfaz unificada donde puedes filtrar y probar modelos marcados como gratuitos. Estos modelos suelen tener límites de uso.", keywords: "api modelos gratis" },
+          { id: "continue", name: "Continue", url: "https://continue.dev/", domain: "continue.dev", badge: "Extensión open source", access: "api", desc: "Asistente de código de código abierto para VS Code y JetBrains. Puedes conectarlo a modelos locales o a la API que prefieras.", keywords: "vscode jetbrains ollama autocompletado" },
+          { id: "windsurf", name: "Windsurf", url: "https://windsurf.com/", domain: "windsurf.com", badge: "IDE con IA", verify: true, desc: "Editor de código con agente de IA (antes asociado a Codeium). Dispone de plan gratuito con cuota limitada que conviene verificar.", keywords: "ide codeium programacion agente" }
+        ]
+      },
+      {
+        id: "agentes",
+        title: "Agentes de programación",
+        subtitle: "Herramientas que trabajan sobre proyectos, archivos y repositorios",
+        icon: `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M4 4h16v16H4z"/></svg>`,
+        tools: [
+          { id: "antigravity", name: "Google Antigravity", url: "https://antigravity.google/", domain: "antigravity.google", badge: "IDE con agentes", access: "freemium", verify: true, desc: "Entorno de desarrollo de Google basado en agentes que planifican, modifican código y verifican resultados. Consulta los límites vigentes del plan.", keywords: "programacion ide agente codigo google" },
+          { id: "opencode", name: "OpenCode", url: "https://opencode.ai/", domain: "opencode.ai", badge: "Agente open source", access: "api", desc: "Agente de programación de código abierto para terminal e IDE. El programa es gratuito; el coste depende del proveedor o modelo conectado, y admite opciones locales.", keywords: "programar terminal codigo api deepseek ollama" },
+          { id: "cline", name: "Cline", url: "https://cline.bot/", domain: "cline.bot", badge: "Agente para VS Code", access: "api", desc: "Extensión que explora y edita proyectos, ejecuta comandos y usa herramientas. El coste del modelo depende de la API o proveedor que configures.", keywords: "vscode programacion agente codigo api" },
+          { id: "aider", name: "Aider", url: "https://aider.chat/", domain: "aider.chat", badge: "Programación con Git", access: "api", desc: "Asistente de terminal que trabaja con repositorios Git. Es gratuito y open source; los modelos remotos pueden tener coste y también admite modelos locales.", keywords: "terminal git programacion codigo python" },
+          { id: "jules", name: "Google Jules", url: "https://jules.google/", domain: "jules.google", badge: "Agente para GitHub", access: "freemium", verify: true, desc: "Agente de Google para tareas en repositorios: analiza cambios y trabaja de forma asíncrona. Comprueba disponibilidad y cuotas.", keywords: "github programacion agente repositorio" },
+          { id: "gemini-code-assist", name: "Gemini Code Assist", url: "https://codeassist.google/", domain: "codeassist.google", badge: "Asistente en el IDE", access: "freemium", desc: "Asistente de Google integrado en VS Code y JetBrains. Dispone de modalidad sin coste con límites de uso.", keywords: "programacion vscode ide jetbrains codigo google" }
+        ]
+      },
+      {
+        id: "local",
+        title: "IA local, privacidad y modelos abiertos",
+        subtitle: "Ejecuta modelos en tu propio equipo, sin enviar tus datos fuera",
+        icon: `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 4h14v16H5zM9 8h6m-6 4h6m-6 4h3"/></svg>`,
+        tools: [
+          { id: "ollama", name: "Ollama", url: "https://ollama.com/", domain: "ollama.com", badge: "Modelos locales", access: "open", desc: "Ejecuta modelos abiertos en tu propio ordenador desde terminal o con interfaces compatibles. El rendimiento depende de tu hardware.", keywords: "local privado offline llama" },
+          { id: "lmstudio", name: "LM Studio", url: "https://lmstudio.ai/", domain: "lmstudio.ai", badge: "Interfaz local visual", access: "free", desc: "Aplicación de escritorio fácil de usar para descargar y chatear con modelos abiertos sin conexión. Gratuita, aunque no es de código abierto.", keywords: "local offline gui" },
+          { id: "openwebui", name: "Open WebUI", url: "https://openwebui.com/", domain: "openwebui.com", badge: "Interfaz web para Ollama", access: "open", desc: "Interfaz web autoalojable, similar a ChatGPT, que funciona con Ollama y otras APIs compatibles.", keywords: "ollama interfaz selfhosted docker" },
+          { id: "gpt4all", name: "GPT4All", url: "https://www.nomic.ai/gpt4all", domain: "nomic.ai", badge: "Chat local sencillo", access: "open", desc: "Aplicación de escritorio para ejecutar modelos en local, con opción de consultar tus documentos. Pensada para equipos modestos.", keywords: "local offline privado documentos" },
+          { id: "jan", name: "Jan", url: "https://jan.ai/", domain: "jan.ai", badge: "Alternativa local abierta", access: "open", desc: "Aplicación de código abierto para chatear con modelos locales o conectar APIs externas.", keywords: "local offline open source" },
+          { id: "comfyui", name: "ComfyUI", url: "https://www.comfy.org/", domain: "comfy.org", badge: "Imagen local avanzada", access: "open", desc: "Interfaz modular de flujos de nodos para generar imágenes y vídeo con modelos locales. Requiere una GPU potente y curva de aprendizaje.", keywords: "stable diffusion imagen local gpu nodos" },
+          { id: "fooocus", name: "Fooocus", url: "https://github.com/lllyasviel/Fooocus", domain: "github.com", badge: "Imagen local sencilla", access: "open", verify: true, desc: "Generador de imágenes local con interfaz simple. Es un proyecto de código abierto con poco ritmo de actualizaciones; requiere buena gráfica.", keywords: "stable diffusion imagen local gpu" },
+          { id: "whisper", name: "Whisper", url: "https://github.com/openai/whisper", domain: "github.com", badge: "Transcripción local", access: "open", es: true, desc: "Modelo de reconocimiento de voz de código abierto para transcribir audio en tu equipo. Orientado a usuarios algo técnicos.", keywords: "audio voz transcripcion subtitulos speech to text" },
+          { id: "duckai", name: "Duck.ai", url: "https://duck.ai/", domain: "duck.ai", badge: "Chat con privacidad", es: true, verify: true, desc: "Chat de IA de DuckDuckGo con enfoque en privacidad. La disponibilidad de modelos y los límites pueden variar.", keywords: "chat privado sin registro privacidad" }
+        ]
+      },
+      {
+        id: "productividad",
+        title: "Productividad, escritura y estudio",
+        subtitle: "Corrección, resúmenes, diagramas visuales y organización",
+        icon: `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>`,
+        tools: [
+          { id: "languagetool", name: "LanguageTool", url: "https://languagetool.org/es", domain: "languagetool.org", badge: "Corrector en español", es: true, desc: "Corrector ortográfico, gramatical y de estilo con extensión gratuita para navegador. Funciones avanzadas en plan de pago.", keywords: "ortografia gramatica corrector" },
+          { id: "napkin", name: "Napkin AI", url: "https://www.napkin.ai/", domain: "napkin.ai", badge: "Texto a esquemas", desc: "Transforma texto en infografías y diagramas editables. El plan gratuito tiene límites de uso.", keywords: "infografia diagrama visual" },
+          { id: "goblin", name: "Goblin.tools", url: "https://goblin.tools/", domain: "goblin.tools", badge: "Divide tareas", access: "free", es: true, desc: "Herramientas sin registro que desglosan tareas abrumadoras en pasos pequeños, entre otras utilidades.", keywords: "tareas organizacion tdah pasos" },
+          { id: "quillbot", name: "QuillBot", url: "https://quillbot.com/", domain: "quillbot.com", badge: "Parafraseo y resumen", es: true, desc: "Reescribe y resume textos y revisa la gramática. El plan gratuito limita la longitud y los modos.", keywords: "parafrasear resumir reescribir" },
+          { id: "ilovepdf", name: "iLovePDF", url: "https://www.ilovepdf.com/es", domain: "ilovepdf.com", badge: "Utilidades PDF", es: true, desc: "Unir, dividir, comprimir y convertir PDFs. No es IA, pero resuelve tareas de documentos del día a día. Límites en el plan gratuito.", keywords: "pdf unir dividir comprimir convertir" }
+        ]
+      },
+      {
+        id: "automatizacion",
+        title: "Automatización e ingeniería",
+        subtitle: "Flujos de trabajo, diagramas, simulación y herramientas técnicas",
+        icon: `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        tools: [
+          { id: "n8n", name: "n8n", url: "https://n8n.io/", domain: "n8n.io", badge: "Automatización visual", access: "open", desc: "Conecta aplicaciones, APIs y modelos de IA con flujos visuales. La edición Community puede autoalojarse gratuitamente (licencia con condiciones); el servicio cloud tiene sus propios planes.", keywords: "automatizar workflows agentes integraciones api" },
+          { id: "make", name: "Make", url: "https://www.make.com/", domain: "make.com", badge: "Flujos sin código", access: "freemium", desc: "Plataforma visual para conectar servicios y automatizar tareas. Plan gratuito con operaciones limitadas.", keywords: "automatizacion integraciones no code" },
+          { id: "nodered", name: "Node-RED", url: "https://nodered.org/", domain: "nodered.org", badge: "Flujos para IoT e industria", access: "open", desc: "Programación visual por flujos, muy usada en IoT y automatización industrial (MQTT, Modbus, OPC UA mediante nodos). Gratuito y de código abierto.", keywords: "iot mqtt modbus opcua industrial raspberry flujos" },
+          { id: "mermaid", name: "Mermaid", url: "https://mermaid.live/", domain: "mermaid.live", badge: "Diagramas desde texto", access: "open", desc: "Crea diagramas de flujo, secuencia y Gantt escribiendo texto. Muy útil para documentar lógica y procesos.", keywords: "esquemas flujo plc grafcet secuencia" },
+          { id: "drawio", name: "draw.io / diagrams.net", url: "https://app.diagrams.net/", domain: "diagrams.net", badge: "Diagramas técnicos", access: "open", es: true, desc: "Editor de diagramas gratuito y sin registro, con librerías de eléctrica, redes y UML. Funciona en navegador o en escritorio.", keywords: "esquemas diagrama flujo electrico red uml" },
+          { id: "openplc", name: "OpenPLC", url: "https://openplcproject.com/", domain: "openplcproject.com", badge: "PLC de código abierto", access: "open", desc: "Editor y runtime PLC abiertos para aprender y probar lógica de control (Ladder, ST…) sin hardware industrial.", keywords: "automatas programables plc ladder structured text automatizacion industrial" },
+          { id: "wokwi", name: "Wokwi", url: "https://wokwi.com/", domain: "wokwi.com", badge: "Simulador Arduino/ESP32", access: "freemium", desc: "Simula Arduino, ESP32 y otros microcontroladores en el navegador, sin hardware. Gratuito con funciones extra de pago.", keywords: "arduino esp32 raspberry pico simulador electronica" },
+          { id: "falstad", name: "CircuitJS (Falstad)", url: "https://www.falstad.com/circuit/", domain: "falstad.com", badge: "Simulador de circuitos", access: "free", desc: "Simulador de circuitos analógicos y digitales en el navegador, ideal para visualizar corrientes y tensiones.", keywords: "circuitos electronica simulador analogico" },
+          { id: "tinkercad", name: "Tinkercad", url: "https://www.tinkercad.com/circuits", domain: "tinkercad.com", badge: "Circuitos y 3D", access: "free", es: true, desc: "Entorno de Autodesk para simular circuitos con Arduino y diseñar modelos 3D. Gratuito con cuenta.", keywords: "arduino circuitos 3d electronica simulador" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // LÓGICA DE LA PÁGINA
+    // =========================================================================
+    (() => {
+      const WEATHER_URL =
+        "https://api.open-meteo.com/v1/forecast?latitude=39.4699&longitude=-0.3763&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FMadrid";
+
+      const clockTimeEl = document.getElementById("clock-time");
+      const clockDateEl = document.getElementById("clock-date");
+      const weatherCardEl = document.getElementById("weather-card");
+      const weatherIconEl = document.getElementById("weather-icon");
+      const weatherTempEl = document.getElementById("weather-temp");
+      const weatherMetaEl = document.getElementById("weather-meta");
+      const searchForm = document.getElementById("search-form");
+      const searchInput = document.getElementById("search-input");
+      const tabsEl = document.getElementById("tabs");
+      const gridEl = document.getElementById("links-grid");
+      const iaPanelEl = document.getElementById("ia-panel");
+
+      let categoriaActiva = CATEGORIAS[0];
+
+      // --- Reloj y fecha en español ---
+      const dateFormatter = new Intl.DateTimeFormat("es-ES", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      function actualizarReloj() {
+        const ahora = new Date();
+        const horas = String(ahora.getHours()).padStart(2, "0");
+        const minutos = String(ahora.getMinutes()).padStart(2, "0");
+        const textoHora = `${horas}:${minutos}`;
+
+        if (clockTimeEl.textContent !== textoHora) {
+          clockTimeEl.textContent = textoHora;
+          clockTimeEl.setAttribute("datetime", ahora.toISOString());
+        }
+
+        const fechaFormateada = dateFormatter.format(ahora);
+        const fechaCapitalizada =
+          fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1);
+
+        if (clockDateEl.textContent !== fechaCapitalizada) {
+          clockDateEl.textContent = fechaCapitalizada;
+        }
+      }
+
+      // --- Clima en tiempo real (Valencia, Open-Meteo) ---
+      function interpretarWeatherCode(code, isDay) {
+        const esDia = isDay !== 0;
+        const mapa = {
+          0: { icono: esDia ? "☀️" : "🌙", desc: "Despejado" },
+          1: { icono: esDia ? "🌤️" : "🌙", desc: "Poco nuboso" },
+          2: { icono: "⛅", desc: "Nublado parcial" },
+          3: { icono: "☁️", desc: "Nublado" },
+          45: { icono: "🌫️", desc: "Niebla" },
+          48: { icono: "🌫️", desc: "Niebla" },
+          51: { icono: "🌦️", desc: "Llovizna" },
+          53: { icono: "🌦️", desc: "Llovizna" },
+          55: { icono: "🌦️", desc: "Llovizna" },
+          56: { icono: "🌧️", desc: "Llovizna helada" },
+          57: { icono: "🌧️", desc: "Llovizna helada" },
+          61: { icono: "🌧️", desc: "Lluvia débil" },
+          63: { icono: "🌧️", desc: "Lluvia" },
+          65: { icono: "🌧️", desc: "Lluvia fuerte" },
+          66: { icono: "🌧️", desc: "Lluvia helada" },
+          67: { icono: "🌧️", desc: "Lluvia helada" },
+          71: { icono: "❄️", desc: "Nieve" },
+          73: { icono: "❄️", desc: "Nieve" },
+          75: { icono: "❄️", desc: "Nieve" },
+          77: { icono: "❄️", desc: "Granizo fino" },
+          80: { icono: "🌦️", desc: "Chubascos" },
+          81: { icono: "🌧️", desc: "Chubascos" },
+          82: { icono: "⛈️", desc: "Chubascos fuertes" },
+          85: { icono: "🌨️", desc: "Chubascos nieve" },
+          86: { icono: "🌨️", desc: "Chubascos nieve" },
+          95: { icono: "⛈️", desc: "Tormenta" },
+          96: { icono: "⛈️", desc: "Tormenta" },
+          99: { icono: "⛈️", desc: "Tormenta fuerte" }
+        };
+        return mapa[code] || { icono: "🌡️", desc: "Valencia" };
+      }
+
+      async function cargarClima() {
+        try {
+          const respuesta = await fetch(WEATHER_URL, { cache: "no-store" });
+          if (!respuesta.ok) return;
+
+          const datos = await respuesta.json();
+          const actual = datos?.current_weather;
+          const diario = datos?.daily;
+
+          if (!actual || typeof actual.temperature !== "number") return;
+
+          const tempActual = Math.round(actual.temperature);
+          const { icono, desc } = interpretarWeatherCode(
+            actual.weathercode,
+            actual.is_day
+          );
+
+          weatherIconEl.textContent = icono;
+          weatherTempEl.textContent = `${tempActual}°C`;
+
+          const max = diario?.temperature_2m_max?.[0];
+          const min = diario?.temperature_2m_min?.[0];
+
+          if (typeof max === "number" && typeof min === "number") {
+            weatherMetaEl.textContent = `${desc} · Máx ${Math.round(max)}° / Mín ${Math.round(min)}°`;
+          } else {
+            weatherMetaEl.textContent = desc;
+          }
+
+          weatherCardEl.hidden = false;
+        } catch {
+          // Manejo silencioso si no hay conexión o falla la API
+        }
+      }
+
+      // --- Buscador de Google ---
+      searchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const consulta = searchInput.value.trim();
+        if (!consulta) {
+          searchInput.focus();
+          return;
+        }
+        window.location.href = `https://www.google.com/search?q=${encodeURIComponent(consulta)}`;
+      });
+
+      // --- Pestañas principales y cuadrícula estándar ---
+      const TAB_ICONS = {
+        Favoritos: `<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>`,
+        IA: `<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+        Nubes: `<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>`,
+        Finanzas: `<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5"/></svg>`
+      };
+
+      function obtenerDominio(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, "");
+        } catch {
+          return url;
+        }
+      }
+
+      function getFaviconUrl(domain, provider = "google") {
+        if (provider === "ddg") {
+          return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`;
+        }
+        return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`;
+      }
+
+      function aplicarFallbackIcono(container, fallbackValue) {
+        container.classList.remove("has-favicon");
+        container.replaceChildren();
+        if (typeof fallbackValue === "string" && fallbackValue.trim().startsWith("<svg")) {
+          container.innerHTML = fallbackValue;
+        } else {
+          container.textContent = fallbackValue || "🔗";
+        }
+      }
+
+      function crearFaviconImg(domain, altText, container, fallbackValue) {
+        container.classList.add("has-favicon");
+        const img = document.createElement("img");
+        img.src = getFaviconUrl(domain, "google");
+        img.alt = altText;
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.dataset.step = "1";
+
+        img.addEventListener("load", () => {
+          if (img.naturalWidth === 0) {
+            aplicarFallbackIcono(container, fallbackValue);
+          }
+        });
+
+        img.addEventListener("error", () => {
+          if (img.dataset.step === "1") {
+            img.dataset.step = "2";
+            img.src = getFaviconUrl(domain, "ddg");
+          } else {
+            aplicarFallbackIcono(container, fallbackValue);
+          }
+        });
+
+        container.replaceChildren(img);
+      }
+
+      function renderTabs() {
+        tabsEl.replaceChildren();
+
+        CATEGORIAS.forEach((categoria, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-btn" + (categoria === categoriaActiva ? " is-active" : "");
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", String(categoria === categoriaActiva));
+
+          if (TAB_ICONS[categoria]) {
+            btn.insertAdjacentHTML("beforeend", TAB_ICONS[categoria]);
+          }
+
+          const label = document.createElement("span");
+          label.textContent = categoria;
+          btn.appendChild(label);
+
+          if (idx < 4) {
+            const kbd = document.createElement("span");
+            kbd.className = "tab-kbd";
+            kbd.textContent = String(idx + 1);
+            kbd.setAttribute("aria-hidden", "true");
+            btn.appendChild(kbd);
+          }
+
+          btn.addEventListener("click", () => seleccionarCategoria(categoria));
+          tabsEl.appendChild(btn);
+        });
+      }
+
+      function renderEnlaces() {
+        if (categoriaActiva === "IA") {
+          gridEl.hidden = true;
+          iaPanelEl.hidden = false;
+          renderIAAll();
+          return;
+        }
+
+        iaPanelEl.hidden = true;
+        gridEl.hidden = false;
+        gridEl.replaceChildren();
+
+        const filtrados = ENLACES.filter((item) => item.categoria === categoriaActiva);
+
+        filtrados.forEach((item) => {
+          const enlace = document.createElement("a");
+          enlace.className = "link-card";
+          enlace.href = item.url;
+          enlace.rel = "noopener noreferrer";
+          if (ABRIR_EN_NUEVA_PESTANA) {
+            enlace.target = "_blank";
+          }
+
+          const dominio = obtenerDominio(item.url);
+          const dominioIcono = item.dominioIcono || dominio;
+
+          const iconBox = document.createElement("div");
+          iconBox.className = "link-icon";
+          iconBox.setAttribute("aria-hidden", "true");
+          crearFaviconImg(dominioIcono, "", iconBox, item.icono || "🔗");
+
+          const body = document.createElement("div");
+          body.className = "link-body";
+
+          const nombre = document.createElement("span");
+          nombre.className = "link-name";
+          nombre.textContent = item.nombre;
+
+          const dominioEl = document.createElement("span");
+          dominioEl.className = "link-domain";
+          dominioEl.textContent = dominio;
+
+          body.append(nombre, dominioEl);
+          enlace.append(iconBox, body);
+          gridEl.appendChild(enlace);
+        });
+      }
+
+      function seleccionarCategoria(categoria) {
+        if (!CATEGORIAS.includes(categoria) || categoria === categoriaActiva) return;
+        categoriaActiva = categoria;
+        renderTabs();
+        renderEnlaces();
+      }
+
+      // =====================================================================
+      // LÓGICA DEL DIRECTORIO INTEGRADO DE IA
+      // =====================================================================
+      const IA_FAV_KEY = "ai_directory_favorites";
+      const IA_ALL_TOOLS = IA_CATEGORIES.flatMap((c) => c.tools);
+
+      const IA_ACCESS_INFO = {
+        free: { label: "Gratis", cls: "ia-access-free", hint: "Gratuita, sin plan de pago relevante" },
+        freemium: { label: "Freemium / límites", cls: "ia-access-freemium", hint: "Plan gratuito con límites; hay planes de pago" },
+        open: { label: "Gratuito / código abierto", cls: "ia-access-free", hint: "Software gratuito o de código abierto" },
+        api: { label: "Modelo/API puede costar", cls: "ia-access-api", hint: "La herramienta es gratis, pero el modelo o la API que uses puede tener coste" }
+      };
+
+      function loadIAFavorites() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(IA_FAV_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveIAFavorites() {
+        try {
+          localStorage.setItem(IA_FAV_KEY, JSON.stringify(iaState.favorites));
+        } catch {
+          // almacenamiento no disponible
+        }
+      }
+
+      const iaState = {
+        searchQuery: "",
+        selectedCategory: "all",
+        accessFilter: "all",
+        sort: "default",
+        esOnly: false,
+        favorites: loadIAFavorites()
+      };
+
+      const iaSearchInput = document.getElementById("ia-search-input");
+      const iaClearSearchBtn = document.getElementById("ia-clear-search");
+      const iaSubcatsEl = document.getElementById("ia-subcats");
+      const iaDirectoryEl = document.getElementById("ia-directory");
+      const iaFavSectionEl = document.getElementById("ia-favorites-section");
+      const iaFavGridEl = document.getElementById("ia-favorites-grid");
+      const iaFavCountEl = document.getElementById("ia-favorites-count");
+      const iaEmptyEl = document.getElementById("ia-empty");
+      const iaAccessFilterEl = document.getElementById("ia-access-filter");
+      const iaSortSelectEl = document.getElementById("ia-sort-select");
+      const iaEsFilterEl = document.getElementById("ia-es-filter");
+      const iaImportFileEl = document.getElementById("ia-import-fav-file");
+
+      document.getElementById("ia-total-badge").textContent = `${IA_ALL_TOOLS.length} herramientas`;
+      document.getElementById("ia-last-review").textContent = IA_LAST_REVIEW;
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[ch]));
+      }
+
+      function normalizeText(text) {
+        return String(text || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      }
+
+      function getInitials(name) {
+        const clean = String(name || "IA").replace(/[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ ]/g, "").trim();
+        const parts = clean.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return clean.slice(0, 2).toUpperCase() || "IA";
+      }
+
+      function createIAToolCardHTML(tool) {
+        const isFav = iaState.favorites.includes(tool.id);
+        const access = IA_ACCESS_INFO[tool.access || "freemium"] || IA_ACCESS_INFO.freemium;
+        const favLabel = isFav ? "Quitar de imprescindibles" : "Añadir a imprescindibles";
+        const initials = getInitials(tool.name);
+        const iconDomain = tool.iconDomain || tool.domain;
+        const faviconUrl = getFaviconUrl(iconDomain, "google");
+
+        return `
+          <article class="ia-card">
+            <div>
+              <div class="ia-card-top">
+                <a href="${escapeHTML(tool.url)}" target="_blank" rel="noopener noreferrer" class="ia-card-link" aria-label="Abrir ${escapeHTML(tool.name)}">
+                  <div class="ia-card-monogram has-favicon" aria-hidden="true">
+                    <img
+                      class="ia-favicon"
+                      src="${faviconUrl}"
+                      data-domain="${escapeHTML(iconDomain)}"
+                      data-fallback="${escapeHTML(initials)}"
+                      data-step="1"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div class="ia-card-title-wrap">
+                    <h4 class="ia-card-name">${escapeHTML(tool.name)}</h4>
+                    <span class="ia-card-badge">${escapeHTML(tool.badge)}</span>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  data-ia-fav="${escapeHTML(tool.id)}"
+                  class="ia-fav-btn ${isFav ? "is-fav" : ""}"
+                  title="${favLabel}"
+                  aria-label="${favLabel}"
+                  aria-pressed="${isFav}"
+                >
+                  <svg viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                  </svg>
+                </button>
+              </div>
+              <p class="ia-card-desc" style="margin-top: 0.65rem;">${escapeHTML(tool.desc)}</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+              <div class="ia-card-foot">
+                <span class="ia-card-domain">
+                  ${escapeHTML(tool.domain)}
+                  ${tool.es ? '<span class="ia-tag-es" title="Buen soporte de español (orientativo)">ES</span>' : ""}
+                  ${tool.verify ? '<span class="ia-warn" title="Su plan gratuito o URL cambian a menudo: verifícalo">⚠</span>' : ""}
+                </span>
+                <span class="${access.cls}" title="${escapeHTML(access.hint)}">${access.label}</span>
+              </div>
+              <a href="${escapeHTML(tool.url)}" target="_blank" rel="noopener noreferrer" class="ia-card-open">Abrir herramienta ↗</a>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderIASubcats() {
+        const items = [
+          { id: "all", label: "Todas", count: IA_ALL_TOOLS.length },
+          ...IA_CATEGORIES.map((c) => ({ id: c.id, label: c.title, count: c.tools.length }))
+        ];
+
+        iaSubcatsEl.innerHTML = items
+          .map((item) => {
+            const active = iaState.selectedCategory === item.id;
+            return `
+              <button type="button" data-ia-cat="${escapeHTML(item.id)}" aria-pressed="${active}" class="ia-subcat-btn ${active ? "is-active" : ""}">
+                <span>${escapeHTML(item.label)}</span>
+                <span class="ia-subcat-count">${item.count}</span>
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      function iaFiltersActive() {
+        return (
+          iaState.searchQuery.trim() !== "" ||
+          iaState.selectedCategory !== "all" ||
+          iaState.accessFilter !== "all" ||
+          iaState.esOnly
+        );
+      }
+
+      function renderIAFavorites() {
+        if (iaState.favorites.length === 0 || iaFiltersActive()) {
+          iaFavSectionEl.hidden = true;
+          return;
+        }
+        const favTools = iaState.favorites
+          .map((id) => IA_ALL_TOOLS.find((t) => t.id === id))
+          .filter(Boolean);
+
+        if (favTools.length === 0) {
+          iaFavSectionEl.hidden = true;
+          return;
+        }
+
+        iaFavCountEl.textContent = String(favTools.length);
+        iaFavGridEl.innerHTML = favTools.map(createIAToolCardHTML).join("");
+        iaFavSectionEl.hidden = false;
+      }
+
+      function sortIATools(tools) {
+        const list = [...tools];
+        if (iaState.sort === "az") {
+          list.sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }));
+        } else if (iaState.sort === "fav") {
+          const rank = (t) => (iaState.favorites.includes(t.id) ? 0 : 1);
+          list.sort((a, b) => rank(a) - rank(b));
+        }
+        return list;
+      }
+
+      function renderIADirectory() {
+        const query = normalizeText(iaState.searchQuery).trim();
+        let totalVisible = 0;
+
+        const html = IA_CATEGORIES
+          .filter((cat) => iaState.selectedCategory === "all" || cat.id === iaState.selectedCategory)
+          .map((cat) => {
+            const filtered = cat.tools.filter((tool) => {
+              const access = tool.access || "freemium";
+              if (iaState.accessFilter !== "all" && access !== iaState.accessFilter) return false;
+              if (iaState.esOnly && !tool.es) return false;
+              if (!query) return true;
+              const haystack = normalizeText(
+                [tool.name, tool.desc, tool.badge, tool.keywords || "", cat.title, cat.subtitle].join(" ")
+              );
+              return haystack.includes(query);
+            });
+
+            if (filtered.length === 0) return "";
+            totalVisible += filtered.length;
+
+            return `
+              <section class="ia-section">
+                <div class="ia-section-head">
+                  <div class="ia-section-title-wrap">
+                    <div class="ia-section-icon" aria-hidden="true">${cat.icon}</div>
+                    <div>
+                      <h3 class="ia-section-title">
+                        ${escapeHTML(cat.title)}
+                        <span class="ia-section-count">${filtered.length}</span>
+                      </h3>
+                      <p class="ia-section-sub">${escapeHTML(cat.subtitle)}</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="ia-grid">
+                  ${sortIATools(filtered).map(createIAToolCardHTML).join("")}
+                </div>
+              </section>
+            `;
+          })
+          .join("");
+
+        iaDirectoryEl.innerHTML = html;
+        iaEmptyEl.hidden = totalVisible !== 0;
+      }
+
+      function renderIAAll() {
+        renderIASubcats();
+        renderIAFavorites();
+        renderIADirectory();
+      }
+
+      function clearIASearch() {
+        iaState.searchQuery = "";
+        iaSearchInput.value = "";
+        iaClearSearchBtn.hidden = true;
+      }
+
+      iaPanelEl.addEventListener(
+        "error",
+        (e) => {
+          const img = e.target;
+          if (!(img instanceof HTMLImageElement) || !img.classList.contains("ia-favicon")) return;
+          const container = img.parentElement;
+          const domain = img.dataset.domain || "";
+          if (img.dataset.step === "1" && domain) {
+            img.dataset.step = "2";
+            img.src = getFaviconUrl(domain, "ddg");
+          } else if (container) {
+            aplicarFallbackIcono(container, img.dataset.fallback || "IA");
+          }
+        },
+        true
+      );
+
+      iaPanelEl.addEventListener("click", (e) => {
+        const favBtn = e.target.closest("[data-ia-fav]");
+        if (favBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const id = favBtn.dataset.iaFav;
+          const idx = iaState.favorites.indexOf(id);
+          if (idx === -1) iaState.favorites.push(id);
+          else iaState.favorites.splice(idx, 1);
+          saveIAFavorites();
+          renderIAAll();
+          return;
+        }
+
+        const catBtn = e.target.closest("[data-ia-cat]");
+        if (catBtn) {
+          iaState.selectedCategory = catBtn.dataset.iaCat;
+          renderIAAll();
+        }
+      });
+
+      iaSearchInput.addEventListener("input", (e) => {
+        iaState.searchQuery = e.target.value;
+        iaClearSearchBtn.hidden = iaState.searchQuery.length === 0;
+        renderIAAll();
+      });
+
+      iaClearSearchBtn.addEventListener("click", () => {
+        clearIASearch();
+        iaSearchInput.focus();
+        renderIAAll();
+      });
+
+      iaAccessFilterEl.addEventListener("change", (e) => {
+        iaState.accessFilter = e.target.value;
+        renderIAAll();
+      });
+
+      iaSortSelectEl.addEventListener("change", (e) => {
+        iaState.sort = e.target.value;
+        renderIAAll();
+      });
+
+      iaEsFilterEl.addEventListener("change", (e) => {
+        iaState.esOnly = e.target.checked;
+        renderIAAll();
+      });
+
+      document.getElementById("ia-reset-btn").addEventListener("click", () => {
+        clearIASearch();
+        iaState.selectedCategory = "all";
+        iaState.accessFilter = "all";
+        iaState.sort = "default";
+        iaState.esOnly = false;
+        iaAccessFilterEl.value = "all";
+        iaSortSelectEl.value = "default";
+        iaEsFilterEl.checked = false;
+        renderIAAll();
+      });
+
+      document.getElementById("ia-export-fav").addEventListener("click", () => {
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          favorites: iaState.favorites
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "mis-imprescindibles-ia.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("ia-import-fav-btn").addEventListener("click", () => {
+        iaImportFileEl.click();
+      });
+
+      iaImportFileEl.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          const incoming = Array.isArray(data) ? data : data.favorites;
+          if (!Array.isArray(incoming)) throw new Error("Formato no válido");
+          const validIds = new Set(IA_ALL_TOOLS.map((t) => t.id));
+          iaState.favorites = [
+            ...new Set([
+              ...iaState.favorites,
+              ...incoming.filter((id) => typeof id === "string" && validIds.has(id))
+            ])
+          ];
+          saveIAFavorites();
+          renderIAAll();
+        } catch {
+          alert("No se ha podido importar el archivo. Comprueba que sea un JSON exportado desde este directorio.");
+        }
+        iaImportFileEl.value = "";
+      });
+
+      // --- Atajos de teclado (1-4 para pestañas, / para buscador Google, Esc para salir/limpiar) ---
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const activo = document.activeElement;
+        const enCampoTexto =
+          activo &&
+          (activo.tagName === "INPUT" ||
+            activo.tagName === "TEXTAREA" ||
+            activo.tagName === "SELECT" ||
+            activo.isContentEditable);
+
+        if (e.key === "Escape") {
+          if (activo === iaSearchInput) {
+            clearIASearch();
+            iaSearchInput.blur();
+            renderIAAll();
+            return;
+          }
+          if (activo === searchInput) {
+            searchInput.blur();
+            return;
+          }
+        }
+
+        if (enCampoTexto) return;
+
+        if (e.key === "/") {
+          e.preventDefault();
+          searchInput.focus();
+          return;
+        }
+
+        const indice = Number(e.key) - 1;
+        if (e.key >= "1" && e.key <= "4" && CATEGORIAS[indice]) {
+          e.preventDefault();
+          seleccionarCategoria(CATEGORIAS[indice]);
+        }
+      });
+
+      // --- Inicialización ---
+      actualizarReloj();
+      setInterval(actualizarReloj, 1000);
+
+      cargarClima();
+      setInterval(cargarClima, 20 * 60 * 1000);
+
+      renderTabs();
+      renderEnlaces();
+      searchInput.focus();
+    })();
+  </script>
+</body>
+</html>
