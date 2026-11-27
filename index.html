@@ -90,7 +90,23 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 0.7rem 1rem;
-      transition: opacity 0.25s ease;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: opacity 0.25s ease, background-color 0.18s ease, border-color 0.18s ease,
+        transform 0.18s ease;
+    }
+
+    .weather-card:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    .weather-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .weather-card[hidden] {
@@ -1015,16 +1031,23 @@
         <div id="clock-date" class="clock-date"></div>
       </div>
 
-      <div id="weather-card" class="weather-card" aria-live="polite" hidden>
+      <button
+        id="weather-card"
+        class="weather-card"
+        type="button"
+        title="Pulsa para cambiar de ciudad"
+        aria-live="polite"
+        hidden
+      >
         <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
         <div class="weather-info">
           <div class="weather-main">
             <span id="weather-temp" class="weather-temp"></span>
-            <span class="weather-city">Valencia</span>
+            <span id="weather-city" class="weather-city">Valencia</span>
           </div>
           <div id="weather-meta" class="weather-meta"></div>
         </div>
-      </div>
+      </button>
     </header>
 
     <!-- Barra de búsqueda en Google -->
@@ -1169,7 +1192,14 @@
 
     const ABRIR_EN_NUEVA_PESTANA = false;
 
-    const CATEGORIAS = ["Favoritos", "IA", "Nubes", "Finanzas"];
+    const CIUDADES_CLIMA = [
+      { nombre: "Valencia", lat: 39.4699, lon: -0.3763, tz: "Europe/Madrid" },
+      { nombre: "La Roda, Albacete", lat: 39.2070, lon: -2.1604, tz: "Europe/Madrid" },
+      { nombre: "Ciudad de México", lat: 19.4326, lon: -99.1332, tz: "America/Mexico_City" },
+      { nombre: "La Pobleta, Andilla", lat: 39.8377, lon: -0.8242, tz: "Europe/Madrid" }
+    ];
+
+    const CATEGORIAS = ["Favoritos", "IA", "Nubes", "Finanzas", "Gaming"];
 
     const ENLACES = [
       // --- Favoritos ---
@@ -1177,7 +1207,6 @@
       { nombre: "Gmail", url: "https://mail.google.com", categoria: "Favoritos", icono: "✉️" },
       { nombre: "YouTube", url: "https://www.youtube.com", categoria: "Favoritos", icono: "▶️" },
       { nombre: "Calendar", url: "https://calendar.google.com", categoria: "Favoritos", icono: "📅" },
-      { nombre: "Wikipedia", url: "https://es.wikipedia.org", categoria: "Favoritos", icono: "📚" },
 
       // --- Nubes ---
       { nombre: "Filen", url: "https://app.filen.io", dominioIcono: "filen.io", categoria: "Nubes", icono: "🔒" },
@@ -1195,7 +1224,16 @@
       { nombre: "TradingView", url: "https://www.tradingview.com", categoria: "Finanzas", icono: "📊" },
       { nombre: "Investing.com", url: "https://es.investing.com", categoria: "Finanzas", icono: "💹" },
       { nombre: "CoinGecko", url: "https://www.coingecko.com", categoria: "Finanzas", icono: "🪙" },
-      { nombre: "Morningstar", url: "https://www.morningstar.es", categoria: "Finanzas", icono: "💼" }
+      { nombre: "Morningstar", url: "https://www.morningstar.es", categoria: "Finanzas", icono: "💼" },
+
+      // --- Gaming ---
+      { nombre: "Steam", url: "https://store.steampowered.com", categoria: "Gaming", icono: "🎮" },
+      { nombre: "ProtonDB", url: "https://www.protondb.com", categoria: "Gaming", icono: "🐧" },
+      { nombre: "Steam Deck HQ", url: "https://steamdeckhq.com", categoria: "Gaming", icono: "🕹️" },
+      { nombre: "SteamDB", url: "https://steamdb.info", categoria: "Gaming", icono: "🗄️" },
+      { nombre: "Epic Games", url: "https://store.epicgames.com", categoria: "Gaming", icono: "⚡" },
+      { nombre: "GOG", url: "https://www.gog.com", categoria: "Gaming", icono: "🟣" },
+      { nombre: "BC-250 Control Center", url: "https://github.com/movacx/bc250-control-center", categoria: "Gaming", icono: "🛠️" }
     ];
 
     // =========================================================================
@@ -1361,14 +1399,14 @@
     // LÓGICA DE LA PÁGINA
     // =========================================================================
     (() => {
-      const WEATHER_URL =
-        "https://api.open-meteo.com/v1/forecast?latitude=39.4699&longitude=-0.3763&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FMadrid";
+      const WEATHER_CACHE_MS = 15 * 60 * 1000;
 
       const clockTimeEl = document.getElementById("clock-time");
       const clockDateEl = document.getElementById("clock-date");
       const weatherCardEl = document.getElementById("weather-card");
       const weatherIconEl = document.getElementById("weather-icon");
       const weatherTempEl = document.getElementById("weather-temp");
+      const weatherCityEl = document.getElementById("weather-city");
       const weatherMetaEl = document.getElementById("weather-meta");
       const searchForm = document.getElementById("search-form");
       const searchInput = document.getElementById("search-input");
@@ -1382,6 +1420,9 @@
 
       let categoriaActiva = CATEGORIAS[0];
       let iaExpandido = false;
+      let ciudadIndice = 0;
+      let climaRequestId = 0;
+      const climaCache = new Map();
 
       // --- Reloj y fecha en español ---
       const dateFormatter = new Intl.DateTimeFormat("es-ES", {
@@ -1447,40 +1488,81 @@
         return mapa[code] || { icono: "🌡️", desc: "Valencia" };
       }
 
-      async function cargarClima() {
+      function construirWeatherUrl(ciudad) {
+        return (
+          `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(ciudad.lat)}` +
+          `&longitude=${encodeURIComponent(ciudad.lon)}` +
+          `&current_weather=true&daily=temperature_2m_max,temperature_2m_min` +
+          `&timezone=${encodeURIComponent(ciudad.tz)}`
+        );
+      }
+
+      function pintarClima(ciudad, actual, diario) {
+        const tempActual = Math.round(actual.temperature);
+        const { icono, desc } = interpretarWeatherCode(actual.weathercode, actual.is_day);
+
+        weatherIconEl.textContent = icono;
+        weatherTempEl.textContent = `${tempActual}°C`;
+        weatherCityEl.textContent = `${ciudad.nombre} ⇄`;
+
+        const max = diario?.temperature_2m_max?.[0];
+        const min = diario?.temperature_2m_min?.[0];
+
+        if (typeof max === "number" && typeof min === "number") {
+          weatherMetaEl.textContent = `${desc} · Máx ${Math.round(max)}° / Mín ${Math.round(min)}°`;
+        } else {
+          weatherMetaEl.textContent = desc;
+        }
+
+        weatherCardEl.setAttribute(
+          "aria-label",
+          `Tiempo en ${ciudad.nombre}: ${tempActual}°C, ${desc}. Pulsa para cambiar de ciudad.`
+        );
+        weatherCardEl.hidden = false;
+      }
+
+      async function cargarClima(forzar = false) {
+        const ciudad = CIUDADES_CLIMA[ciudadIndice];
+        if (!ciudad) return;
+
+        const cached = climaCache.get(ciudad.nombre);
+        if (!forzar && cached && Date.now() - cached.ts < WEATHER_CACHE_MS) {
+          pintarClima(ciudad, cached.actual, cached.diario);
+          return;
+        }
+
+        const reqId = ++climaRequestId;
+        if (!weatherCardEl.hidden) {
+          weatherCityEl.textContent = `${ciudad.nombre} ⇄`;
+        }
+
         try {
-          const respuesta = await fetch(WEATHER_URL, { cache: "no-store" });
-          if (!respuesta.ok) return;
+          const respuesta = await fetch(construirWeatherUrl(ciudad), { cache: "no-store" });
+          if (!respuesta.ok || reqId !== climaRequestId) return;
 
           const datos = await respuesta.json();
+          if (reqId !== climaRequestId) return;
+
           const actual = datos?.current_weather;
           const diario = datos?.daily;
-
           if (!actual || typeof actual.temperature !== "number") return;
 
-          const tempActual = Math.round(actual.temperature);
-          const { icono, desc } = interpretarWeatherCode(
-            actual.weathercode,
-            actual.is_day
-          );
-
-          weatherIconEl.textContent = icono;
-          weatherTempEl.textContent = `${tempActual}°C`;
-
-          const max = diario?.temperature_2m_max?.[0];
-          const min = diario?.temperature_2m_min?.[0];
-
-          if (typeof max === "number" && typeof min === "number") {
-            weatherMetaEl.textContent = `${desc} · Máx ${Math.round(max)}° / Mín ${Math.round(min)}°`;
-          } else {
-            weatherMetaEl.textContent = desc;
-          }
-
-          weatherCardEl.hidden = false;
+          climaCache.set(ciudad.nombre, { actual, diario, ts: Date.now() });
+          pintarClima(ciudad, actual, diario);
         } catch {
-          // Manejo silencioso si no hay conexión o falla la API
+          if (reqId === climaRequestId && !weatherCardEl.hidden) {
+            weatherIconEl.textContent = "🌡️";
+            weatherTempEl.textContent = "--°C";
+            weatherCityEl.textContent = `${ciudad.nombre} ⇄`;
+            weatherMetaEl.textContent = "Sin conexión · Pulsa para cambiar";
+          }
         }
       }
+
+      weatherCardEl.addEventListener("click", () => {
+        ciudadIndice = (ciudadIndice + 1) % CIUDADES_CLIMA.length;
+        cargarClima();
+      });
 
       // --- Buscador de Google ---
       searchForm.addEventListener("submit", (e) => {
@@ -1498,7 +1580,8 @@
         Favoritos: `<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>`,
         IA: `<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
         Nubes: `<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>`,
-        Finanzas: `<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5"/></svg>`
+        Finanzas: `<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5"/></svg>`,
+        Gaming: `<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12h4m-2-2v4m7-3h.01M18 13h.01M6.5 6h11A4.5 4.5 0 0122 10.5v3a4.5 4.5 0 01-4.5 4.5c-1.5 0-2.6-.7-3.5-1.6h-4c-.9.9-2 1.6-3.5 1.6A4.5 4.5 0 012 13.5v-3A4.5 4.5 0 016.5 6z"/></svg>`
       };
 
       function obtenerDominio(url) {
@@ -1571,7 +1654,7 @@
           label.textContent = categoria;
           btn.appendChild(label);
 
-          if (idx < 4) {
+          if (idx < 9) {
             const kbd = document.createElement("span");
             kbd.className = "tab-kbd";
             kbd.textContent = String(idx + 1);
@@ -2083,7 +2166,7 @@
         }
 
         const indice = Number(e.key) - 1;
-        if (e.key >= "1" && e.key <= "4" && CATEGORIAS[indice]) {
+        if (e.key >= "1" && e.key <= String(Math.min(9, CATEGORIAS.length)) && CATEGORIAS[indice]) {
           e.preventDefault();
           seleccionarCategoria(CATEGORIAS[indice]);
         }
@@ -2094,7 +2177,7 @@
       setInterval(actualizarReloj, 1000);
 
       cargarClima();
-      setInterval(cargarClima, 20 * 60 * 1000);
+      setInterval(() => cargarClima(true), 20 * 60 * 1000);
 
       renderTabs();
       renderEnlaces();
